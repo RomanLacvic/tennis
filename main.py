@@ -9,10 +9,11 @@ clock=time.Clock()
 
 
 class Game_sprite(sprite.Sprite):
-    def __init__(self,img,x,y,w,h):
+    def __init__(self,img,speed,x,y,w,h):
         super().__init__()
         self.image=transform.scale(image.load(img),(w,h))
         self.rect=self.image.get_rect()
+        self.speed=speed
         self.rect.x=x
         self.rect.y=y
         self.w=w
@@ -26,24 +27,39 @@ class Game_Fstplay(Game_sprite):
     def rocketPlay(self):
         keys=key.get_pressed()
         if keys[K_UP] and self.rect.y>0:
-            self.rect.y-=10
-        if keys[K_DOWN] and self.rect.y<700:
-            self.rect.y+=10
+            self.rect.y-=self.speed
+        if keys[K_DOWN] and self.rect.y<550:
+            self.rect.y+=self.speed
 
 class Game_Sndplay(Game_sprite):
     def rocketPlay(self):
         keys=key.get_pressed()
         if keys[K_w] and self.rect.y>0:
-            self.rect.y-=10
-        if keys[K_s] and self.rect.y<700:
-            self.rect.y+=10
+            self.rect.y-=self.speed
+        if keys[K_s] and self.rect.y<550:
+            self.rect.y+=self.speed
+
+class Game_Ballplay(Game_sprite):
+    def __init__(self,img,speed,x,y,w,h):
+        super().__init__(img,speed,x,y,w,h)
+        self.speed_x=speed
+        self.speed_y=speed
+    def ballPlay(self):
+        self.rect.x+=self.speed_x
+        self.rect.y+=self.speed_y
+        if self.rect.y>=650 or self.rect.y<0:
+            self.speed_y*=-1
+        if sprite.collide_rect(self,rocket1) or sprite.collide_rect(self,rocket2):
+            self.speed_x*=-1
+
+        
 
 
 
 
-rocket1=Game_sprite('racket.png',0,320,25,150)
-rocket2=Game_sprite('racket.png',974,320,25,150)
-
+rocket1=Game_Fstplay('racket.png',6,0,320,25,150)
+rocket2=Game_Sndplay('racket.png',6,974,320,25,150)
+ball=Game_Ballplay('tenis_ball.png',5,490,340,50,50)
 
 
 
@@ -55,6 +71,10 @@ while game:
     main_win.blit(bg,(0,0))
     rocket1.recive()
     rocket2.recive()
+    ball.recive()
+    rocket1.rocketPlay()
+    rocket2.rocketPlay()
+    ball.ballPlay()
 
 
 
@@ -67,4 +87,4 @@ while game:
     
       
     display.update()
-    clock.tick()
+    clock.tick(60)
