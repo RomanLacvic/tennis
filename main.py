@@ -1,11 +1,13 @@
 from pygame import *
 init()
+font.init()
 main_win=display.set_mode((1000,700))
 bg=transform.scale(image.load('tennis_cort.png'),(1000,700))
 game=True
 clock=time.Clock()
-
-
+font1=font.Font(None,70)
+win1=font1.render('Выиграл первый игрок',True,(0,255,0))
+win2=font1.render('Выиграл второй игрок',True,(0,255,0))
 
 
 class Game_sprite(sprite.Sprite):
@@ -60,7 +62,7 @@ class Game_Ballplay(Game_sprite):
 rocket1=Game_Fstplay('racket.png',6,0,320,25,150)
 rocket2=Game_Sndplay('racket.png',6,974,320,25,150)
 ball=Game_Ballplay('tenis_ball.png',5,490,340,50,50)
-
+finish=False
 
 
 
@@ -68,14 +70,20 @@ while game:
     for  i in event.get():
         if i.type==QUIT:
             game=False
-    main_win.blit(bg,(0,0))
-    rocket1.recive()
-    rocket2.recive()
-    ball.recive()
-    rocket1.rocketPlay()
-    rocket2.rocketPlay()
-    ball.ballPlay()
-
+    if  not finish:
+        main_win.blit(bg,(0,0))
+        rocket1.recive()
+        rocket2.recive()
+        ball.recive()
+        rocket1.rocketPlay()
+        rocket2.rocketPlay()
+        ball.ballPlay()
+        if ball.rect.x<=0:
+            main_win.blit(win2,(400,300))
+            finish=True
+        if ball.rect.x>=950:
+            main_win.blit(win1,(400,300))
+            finish=True
 
 
 
